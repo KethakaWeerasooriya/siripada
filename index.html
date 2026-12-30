@@ -29,13 +29,15 @@ footer{margin-top:18px;font-size:12px;color:#b9c2d3}footer a{color:inherit}
 const V="2cd505be3e",SIZE=70948926,MB=n=>(n/1048576).toFixed(0),bar=document.querySelector("#b i"),say=t=>document.querySelector("#s").textContent=t,cv=document.querySelector("canvas");
 let got=0;
 // each file is kept packed; it is stored after the first visit, so the next start does not download again
-async function part(name,type){
+// a large file lies on the server in pieces under 25 MB (name.0, name.1 ...), fetched one after another and joined here
+async function part(name,type,pieces){
   let store=null,res=null; try{store=await caches.open("siripada-"+V);res=await store.match(name)}catch(e){}
   let packed;
   if(res){packed=await res.blob();got+=packed.size;show()}
   else{
-    const r=await fetch(name+"?v="+V); if(!r.ok) throw Error(name+" "+r.status);
-    const bits=[],rd=r.body.getReader(); for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;show()}
+    const bits=[];
+    for(let i=0;i<pieces;i++){const r=await fetch(`${name}.${i}?v=${V}`); if(!r.ok) throw Error(name+" "+r.status);
+      const rd=r.body.getReader(); for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;show()}}
     packed=new Blob(bits); try{await store.put(name,new Response(packed))}catch(e){}
   }
   const open=await new Response(packed.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
@@ -46,7 +48,7 @@ function show(){bar.style.width=Math.min(92,got/SIZE*92)+"%";say(`පූරණ�
 function fit(){const w=innerWidth,h=innerHeight,H=Math.min(720,Math.max(560,h));cv.height=H;cv.width=Math.max(900,Math.round(H*w/h))}
 async function start(){
   got=0; for(const k of await caches.keys().catch(()=>[])) if(k.startsWith("siripada-")&&k!="siripada-"+V) caches.delete(k);
-  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.gz","application/octet-stream"),part("Build/wasm.gz","application/wasm"),part("Build/framework.gz","text/javascript")]);
+  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.gz","application/octet-stream",3),part("Build/wasm.gz","application/wasm",1),part("Build/framework.gz","text/javascript",1)]);
   say("කන්ද සූදානම් වෙනවා / Preparing the mountain"); await new Promise((y,n)=>{const s=document.createElement("script");s.src="Build/loader.js?v="+V;s.onload=y;s.onerror=()=>n(Error("loader"));document.body.append(s)});
   fit(); addEventListener("resize",fit);
   await createUnityInstance(cv,{dataUrl,codeUrl,frameworkUrl,streamingAssetsUrl:"StreamingAssets",companyName:"SiriPada",productName:"Siri Pada Wandanawa",productVersion:V,matchWebGLToCanvasSize:false,cacheControl:()=>"no-store"},p=>bar.style.width=92+p*8+"%");
