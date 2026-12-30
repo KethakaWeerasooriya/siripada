@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>සිරි පාද වන්දනාව | Siri Pada Wandanawa</title>
+<meta name="description" content="Climb Sri Pada (Adam's Peak) from Nallathanniya to the summit, in your browser.">
+<meta property="og:title" content="සිරි පාද වන්දනාව | Siri Pada Wandanawa"><meta property="og:description" content="Climb Sri Pada from Nallathanniya to the summit, in your browser. Needs a computer with a keyboard and mouse."><meta property="og:type" content="website"><meta property="og:image" content="https://kethakaweerasooriya.github.io/siripada/cover.jpg">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f18;overflow:hidden;color:#f6f1e2;font:16px/1.55 "Noto Sans Sinhala","Iskoola Pota","Nirmala UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:0;opacity:0;transition:opacity .6s}body.on canvas{opacity:1}
+#p{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(0deg,#0b0f18f2 0,#0b0f18b0 45%,#0b0f1820 100%),url(cover.jpg) center/cover;overflow:auto;transition:opacity .6s}body.on #p{opacity:0;pointer-events:none}
+h1{margin:0;font-size:clamp(30px,5vw,56px);line-height:1.2;color:#ffe3a0}h1 small{display:block;font-size:.42em;font-weight:500;color:#dfe5f0}
+#k{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0;max-width:820px;font-size:15px}kbd{background:#f3f0e6;color:#1b1f2b;border-radius:4px;padding:1px 7px;font:700 13px system-ui;margin-right:5px}
+#b{height:10px;max-width:820px;background:#ffffff26;border-radius:5px;overflow:hidden}#b i{display:block;height:100%;width:0;background:#ffd166}
+#s{margin:8px 0 0;min-height:1.6em}button{align-self:flex-start;margin-top:12px;padding:10px 22px;border:0;border-radius:6px;background:#ffd166;color:#1b1f2b;font:700 17px inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff}
+footer{margin-top:18px;font-size:12px;color:#b9c2d3}footer a{color:inherit}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<main id="p">
+<h1>සිරි පාද වන්දනාව<small>Siri Pada Wandanawa - from Nallathanniya to the summit</small></h1>
+<div id="k"><span><kbd>W A S D</kbd>යන්න / walk</span><span><kbd>Mouse</kbd>බලන්න / look</span><span><kbd>Shift</kbd>දුවන්න / run</span><span><kbd>E</kbd>භාවිත කරන්න / use</span><span><kbd>Q</kbd>කන්න / eat</span><span><kbd>Z</kbd>බොන්න / drink</span><span><kbd>M</kbd>සිතියම / map</span><span><kbd>Esc</kbd>සැකසුම් / settings</span></div>
+<div id="b" role="progressbar" aria-label="Loading"><i></i></div><p id="s" aria-live="polite"></p>
+<footer>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Heights: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. A personal project, not an official site of Sri Pada.</footer>
+</main>
+<script>
+const V="d4f650dcd0",SIZE=70738082,MB=n=>(n/1048576).toFixed(0),bar=document.querySelector("#b i"),say=t=>document.querySelector("#s").textContent=t,cv=document.querySelector("canvas");
+let got=0;
+// each file is kept packed; it is stored after the first visit, so the next start does not download again
+async function part(name,type){
+  let store=null,res=null; try{store=await caches.open("siripada-"+V);res=await store.match(name)}catch(e){}
+  let packed;
+  if(res){packed=await res.blob();got+=packed.size;show()}
+  else{
+    const r=await fetch(name+"?v="+V); if(!r.ok) throw Error(name+" "+r.status);
+    const bits=[],rd=r.body.getReader(); for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;show()}
+    packed=new Blob(bits); try{await store.put(name,new Response(packed))}catch(e){}
+  }
+  const open=await new Response(packed.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+  return URL.createObjectURL(new Blob([open],{type}));
+}
+function show(){bar.style.width=Math.min(92,got/SIZE*92)+"%";say(`පූරණය වෙමින් පවතී / Loading  ${MB(got)} of ${MB(SIZE)} MB`)}
+// drawn at 720 lines and stretched to the window: light for slow computers, and the writing stays readable
+function fit(){const w=innerWidth,h=innerHeight,H=Math.min(720,Math.max(560,h));cv.height=H;cv.width=Math.max(900,Math.round(H*w/h))}
+async function start(){
+  got=0; for(const k of await caches.keys().catch(()=>[])) if(k.startsWith("siripada-")&&k!="siripada-"+V) caches.delete(k);
+  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.gz","application/octet-stream"),part("Build/wasm.gz","application/wasm"),part("Build/framework.gz","text/javascript")]);
+  say("කන්ද සූදානම් වෙනවා / Preparing the mountain"); await new Promise((y,n)=>{const s=document.createElement("script");s.src="Build/loader.js?v="+V;s.onload=y;s.onerror=()=>n(Error("loader"));document.body.append(s)});
+  fit(); addEventListener("resize",fit);
+  await createUnityInstance(cv,{dataUrl,codeUrl,frameworkUrl,streamingAssetsUrl:"StreamingAssets",companyName:"SiriPada",productName:"Siri Pada Wandanawa",productVersion:V,matchWebGLToCanvasSize:false,cacheControl:()=>"no-store"},p=>bar.style.width=92+p*8+"%");
+  document.body.classList.add("on"); cv.focus();
+}
+function ask(text,label,go){say(text);const b=document.createElement("button");b.textContent=label;b.onclick=()=>{b.remove();go()};document.querySelector("#s").after(b)}
+const run=()=>start().catch(e=>{console.error(e);bar.style.width=0;ask("පූරණය අසාර්ථකයි. අන්තර්ජාලය බලන්න. / Loading failed. Check your internet connection.","නැවත උත්සාහ කරන්න / Try again",()=>location.reload())});
+const gl=document.createElement("canvas").getContext("webgl2");
+if(!gl||!window.DecompressionStream) say("මේ බ්‍රවුසරයේ ක්‍රීඩාව වැඩ කරන්නේ නැහැ. අලුත් Chrome, Edge හෝ Firefox එකක් පාවිච්චි කරන්න. / This browser cannot run the game. Please use a recent Chrome, Edge or Firefox.");
+else if(matchMedia("(hover:none) and (pointer:coarse)").matches) say("මේ ක්‍රීඩාවට පරිගණකයක්, යතුරු පුවරුවක් සහ මූසිකයක් ඕනේ. / This game needs a computer with a keyboard and mouse. It does not work on phones yet.");
+else if(navigator.connection&&navigator.connection.saveData) ask(`${MB(SIZE)} MB`,"ක්‍රීඩාව පූරණය කරන්න / Load the game",run);
+else run();
+</script>
+</body>
+</html>
