@@ -107,7 +107,7 @@ async function part(name,type,sizes){
   }
   return URL.createObjectURL(new Blob(await Promise.all(open),{type}));
 }
-function show(){bar.style.width=Math.min(92,got/SIZE*92)+"%";say(`පූරණය වෙමින් පවතී / Loading  ${MB(got)} of ${MB(SIZE)} MB`)}
+function show(){bar.style.width=Math.min(92,got/SIZE*92)+"%";say(`Loading ${Math.min(100,Math.floor(got/SIZE*100))}%`)}
 // drawn at 720 lines and stretched to the window: light for slow computers, and the writing stays readable
 function fit(){const w=innerWidth,h=innerHeight,H=Math.min(720,Math.max(560,h));cv.height=H;cv.width=Math.max(900,Math.round(H*w/h))}
 function fitPhone(){const w=innerWidth,h=innerHeight;if(w<h)return;cv.height=Math.min(720,Math.round(h*devicePixelRatio));cv.width=Math.round(cv.height*w/h)}
