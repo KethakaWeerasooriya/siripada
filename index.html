@@ -48,7 +48,7 @@ footer{margin-top:18px;font-size:12px;color:#b9c2d3}footer a{color:inherit}
 <button id="kI" style="--x:0;--y:1" aria-label="Bag"></button><button id="kM" style="--x:5;--y:0" aria-label="Map"></button><button id="kEsc" style="--x:4;--y:0" aria-label="Settings"></button></div>
 <div id="turn"><i></i><div>දුරකථනය හරස් අතට හරවන්න<br>Turn your phone sideways</div></div>
 <script>
-const V="53e0d5d43e",SIZE=41815175,MB=n=>(n/1048576).toFixed(0),bar=document.querySelector("#b i"),say=t=>document.querySelector("#s").textContent=t,cv=document.querySelector("canvas");
+const V="3181661be5",SIZE=41801403,MB=n=>(n/1048576).toFixed(0),bar=document.querySelector("#b i"),say=t=>document.querySelector("#s").textContent=t,cv=document.querySelector("canvas");
 let got=0;
 // ---- phones and tablets ("?touch" in the address tries it on a computer) ----
 const siriPhone=window.siriPhone=/[?&]touch/.test(location.search)||navigator.maxTouchPoints>0&&matchMedia("(hover:none) and (pointer:coarse)").matches;
@@ -65,17 +65,19 @@ if(siriPhone){
 async function full(){try{await document.documentElement.requestFullscreen({navigationUI:"hide"});await screen.orientation.lock("landscape")}catch(e){}}
 function touch(game){
   send=(what,value)=>game.SendMessage("Phone",what,value);
-  const T=document.querySelector("#t"),S=document.querySelector("#stick"),knob=S.firstChild,$=k=>document.querySelector("#k"+k),R=54;
+  const T=document.querySelector("#t"),S=document.querySelector("#stick"),knob=S.firstChild,$=k=>document.querySelector("#k"+k),R=54; let wx0=0,wy0=0,wt=0;   // where and when a finger came down on the walking side: a short touch there is a press too
   let walk=null,look=null,sx=0,sy=0,lx=0,ly=0,far=0,when=0,dx=0,dy=0,wx=0,wy=0,sent="0,0";
   const home=()=>{S.style.left="96px";S.style.top="calc(100% - 92px)";S.style.opacity=.55;knob.style.transform="";walk=null;wx=wy=0}; home();
   T.addEventListener("pointerdown",e=>{if(e.target!=T)return;e.preventDefault();
-    if(walk===null&&e.clientX<innerWidth*.4&&e.clientY>innerHeight*.3){walk=e.pointerId;sx=Math.max(64,e.clientX);sy=Math.min(innerHeight-64,e.clientY);S.style.left=sx+"px";S.style.top=sy+"px";S.style.opacity=1}
+    if(walk===null&&e.clientX<innerWidth*.4&&e.clientY>innerHeight*.3){walk=e.pointerId;wx0=e.clientX;wy0=e.clientY;wt=e.timeStamp;sx=Math.max(64,e.clientX);sy=Math.min(innerHeight-64,e.clientY);S.style.left=sx+"px";S.style.top=sy+"px";S.style.opacity=1}
     else if(look===null){look=e.pointerId;lx=e.clientX;ly=e.clientY;far=0;when=e.timeStamp} else return;
     try{T.setPointerCapture(e.pointerId)}catch(x){}});
   T.addEventListener("pointermove",e=>{
     if(e.pointerId===walk){let x=e.clientX-sx,y=e.clientY-sy,d=Math.hypot(x,y),k=d>R?R/d:1;x*=k;y*=k;knob.style.transform=`translate(${x}px,${y}px)`;const z=d<8?0:1;wx=x/R*z;wy=-y/R*z}
     else if(e.pointerId===look){const x=e.clientX-lx,y=e.clientY-ly;lx=e.clientX;ly=e.clientY;far+=Math.abs(x)+Math.abs(y);dx+=x;dy+=y}});
-  const up=e=>{if(e.pointerId===walk)home();else if(e.pointerId===look){look=null;if(e.type=="pointerup"&&far<12&&e.timeStamp-when<500)send("TapAt",(e.clientX/innerWidth).toFixed(4)+","+(e.clientY/innerHeight).toFixed(4))}};
+  const long=()=>T.classList.contains("end")||T.classList.contains("shop")?4000:500;   // a slow press on a list or the card at the end counts too
+  const tapped=e=>send("TapAt",(e.clientX/innerWidth).toFixed(4)+","+(e.clientY/innerHeight).toFixed(4));
+  const up=e=>{if(e.pointerId===walk){if(e.type=="pointerup"&&Math.hypot(e.clientX-wx0,e.clientY-wy0)<12&&e.timeStamp-wt<long())tapped(e);home()}else if(e.pointerId===look){look=null;if(e.type=="pointerup"&&far<12&&e.timeStamp-when<long())tapped(e)}};
   T.addEventListener("pointerup",up);T.addEventListener("pointercancel",up);
   for(const b of T.querySelectorAll("button")) b.addEventListener("pointerdown",e=>{e.preventDefault();const k=b.id.slice(1);send("Press",k=="Esc"?"Escape":k)});
   (function tick(){requestAnimationFrame(tick);const s=wx.toFixed(2)+","+wy.toFixed(2);if(s!=sent)send("Stick",sent=s);if(dx||dy){send("Look",(dx*.26).toFixed(2)+","+(-dy*.22).toFixed(2));dx=dy=0}})();
@@ -116,7 +118,7 @@ function fit(){const w=innerWidth,h=innerHeight,H=Math.min(720,Math.max(560,h));
 function fitPhone(){const w=innerWidth,h=innerHeight;if(w<h)return;cv.height=Math.min(720,Math.round(h*devicePixelRatio));cv.width=Math.round(cv.height*w/h)}
 async function start(){
   got=0; for(const k of await caches.keys().catch(()=>[])) if(k.startsWith("siripada-")&&k!="siripada-"+V) caches.delete(k);
-  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.zst","application/octet-stream",[31231679, 31231678]),part("Build/wasm.zst","application/wasm",[43062515]),part("Build/framework.zst","text/javascript",[434839])]);
+  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.zst","application/octet-stream",[31250430, 31250429]),part("Build/wasm.zst","application/wasm",[43062603]),part("Build/framework.zst","text/javascript",[434839])]);
   helper.terminate();helper=null; await new Promise((y,n)=>{const s=document.createElement("script");s.src="Build/loader.js?v="+V;s.onload=y;s.onerror=()=>n(Error("loader"));document.body.append(s)});
   const f=siriPhone?fitPhone:fit; f(); addEventListener("resize",f); if(siriPhone&&innerWidth<innerHeight){cv.width=1280;cv.height=720}
   const game=await createUnityInstance(cv,{dataUrl,codeUrl,frameworkUrl,streamingAssetsUrl:"StreamingAssets",companyName:"SiriPada",productName:"Siri Pada Wandanawa",productVersion:V,matchWebGLToCanvasSize:false,cacheControl:()=>"no-store"},p=>bar.style.width=92+p*8+"%");
