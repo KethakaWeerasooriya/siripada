@@ -117,7 +117,7 @@ function fitPhone(){const w=innerWidth,h=innerHeight;if(w<h)return;cv.height=Mat
 async function start(){
   got=0; for(const k of await caches.keys().catch(()=>[])) if(k.startsWith("siripada-")&&k!="siripada-"+V) caches.delete(k);
   const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.zst","application/octet-stream",[31222716, 31222716]),part("Build/wasm.zst","application/wasm",[43000830]),part("Build/framework.zst","text/javascript",[434243])]);
-  helper.terminate();helper=null; document.getElementById('first')?.remove(); await new Promise((y,n)=>{const s=document.createElement("script");s.src="Build/loader.js?v="+V;s.onload=y;s.onerror=()=>n(Error("loader"));document.body.append(s)});
+  helper.terminate();helper=null; document.getElementById('first')?.remove(); say("It takes a little time to load. Please wait..."); await new Promise((y,n)=>{const s=document.createElement("script");s.src="Build/loader.js?v="+V;s.onload=y;s.onerror=()=>n(Error("loader"));document.body.append(s)});
   const f=siriPhone?fitPhone:fit; f(); addEventListener("resize",f); if(siriPhone&&innerWidth<innerHeight){cv.width=1280;cv.height=720}
   const game=await createUnityInstance(cv,{dataUrl,codeUrl,frameworkUrl,streamingAssetsUrl:"StreamingAssets",companyName:"SiriPada",productName:"Siri Pada Wandanawa",productVersion:V,matchWebGLToCanvasSize:false,cacheControl:()=>"no-store"},p=>bar.style.width=92+p*8+"%");
   [dataUrl,codeUrl,frameworkUrl].forEach(u=>URL.revokeObjectURL(u)); document.body.classList.add("on"); try{localStorage.setItem("siripada-opened",1)}catch(e){} cv.focus(); if(siriPhone) touch(game);
