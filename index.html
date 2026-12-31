@@ -48,7 +48,7 @@ footer{margin-top:18px;font-size:12px;color:#b9c2d3}footer a{color:inherit}
 <button id="kI" style="--x:0;--y:1" aria-label="Bag"></button><button id="kM" style="--x:5;--y:0" aria-label="Map"></button><button id="kEsc" style="--x:4;--y:0" aria-label="Settings"></button></div>
 <div id="turn"><i></i><div>දුරකථනය හරස් අතට හරවන්න<br>Turn your phone sideways</div></div>
 <script>
-const V="a1644e7542",SIZE=41786893,MB=n=>(n/1048576).toFixed(0),bar=document.querySelector("#b i"),say=t=>document.querySelector("#s").textContent=t,cv=document.querySelector("canvas");
+const V="b482d37350",SIZE=41751320,MB=n=>(n/1048576).toFixed(0),bar=document.querySelector("#b i"),say=t=>document.querySelector("#s").textContent=t,cv=document.querySelector("canvas");
 let got=0;
 // ---- phones and tablets ("?touch" in the address tries it on a computer) ----
 const siriPhone=window.siriPhone=/[?&]touch/.test(location.search)||navigator.maxTouchPoints>0&&matchMedia("(hover:none) and (pointer:coarse)").matches;
@@ -113,7 +113,7 @@ function fit(){const w=innerWidth,h=innerHeight,H=Math.min(720,Math.max(560,h));
 function fitPhone(){const w=innerWidth,h=innerHeight;if(w<h)return;cv.height=Math.min(720,Math.round(h*devicePixelRatio));cv.width=Math.round(cv.height*w/h)}
 async function start(){
   got=0; for(const k of await caches.keys().catch(()=>[])) if(k.startsWith("siripada-")&&k!="siripada-"+V) caches.delete(k);
-  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.zst","application/octet-stream",[31230657, 31230657]),part("Build/wasm.zst","application/wasm",[42996634]),part("Build/framework.zst","text/javascript",[433939])]);
+  const [dataUrl,codeUrl,frameworkUrl]=await Promise.all([part("Build/data.zst","application/octet-stream",[31222716, 31222716]),part("Build/wasm.zst","application/wasm",[43000830]),part("Build/framework.zst","text/javascript",[434243])]);
   helper.terminate();helper=null; say("කන්ද සූදානම් වෙනවා / Preparing the mountain"); await new Promise((y,n)=>{const s=document.createElement("script");s.src="Build/loader.js?v="+V;s.onload=y;s.onerror=()=>n(Error("loader"));document.body.append(s)});
   const f=siriPhone?fitPhone:fit; f(); addEventListener("resize",f); if(siriPhone&&innerWidth<innerHeight){cv.width=1280;cv.height=720}
   const game=await createUnityInstance(cv,{dataUrl,codeUrl,frameworkUrl,streamingAssetsUrl:"StreamingAssets",companyName:"SiriPada",productName:"Siri Pada Wandanawa",productVersion:V,matchWebGLToCanvasSize:false,cacheControl:()=>"no-store"},p=>bar.style.width=92+p*8+"%");
